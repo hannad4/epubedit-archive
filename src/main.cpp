@@ -19,7 +19,7 @@
 int main(int argc, char *argv[]) {
     QGuiApplication app(argc, argv);
     app.setApplicationName("epubedit");
-    app.setApplicationVersion("0.1.1");
+    app.setApplicationVersion("0.1.2");
 
     // Matches the window to epubedit.desktop, so the compositor (Wayland app_id)
     // and the launcher pick up the installed icon. The compiled-in copy covers

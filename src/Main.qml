@@ -19,6 +19,11 @@ ApplicationWindow {
     Material.foreground: theme.foreground
 
     readonly property bool rightToLeft: Qt.application.layoutDirection === Qt.RightToLeft
+    // Qt mirrors left alignment to the right in a right-to-left window.
+    readonly property int labelAlign: Text.AlignLeft
+    readonly property color faintText: Qt.rgba(theme.foreground.r, theme.foreground.g, theme.foreground.b, 0.42)
+    readonly property color lineColor: Qt.rgba(theme.foreground.r, theme.foreground.g, theme.foreground.b, 0.10)
+    readonly property color panelBorder: Qt.rgba(theme.foreground.r, theme.foreground.g, theme.foreground.b, 0.16)
     property string pendingAction: ""
     property string pendingPath: ""
     property bool allowClose: false
@@ -106,117 +111,6 @@ ApplicationWindow {
             anchors.fill: parent
             spacing: 0
 
-            // Header -----------------------------------------------------------------
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 64
-                color: theme.colors.dark_background || theme.background
-
-                Rectangle {
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.bottom: parent.bottom
-                    height: 1
-                    color: theme.colors.selection || theme.foreground
-                }
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 20
-                    anchors.rightMargin: 20
-                    spacing: 8
-
-                    Image {
-                        source: "qrc:/epubedit.svg"
-                        Layout.preferredWidth: 30
-                        Layout.preferredHeight: 30
-                        sourceSize: Qt.size(60, 60)
-                        smooth: true
-                        fillMode: Image.PreserveAspectFit
-                    }
-
-                    Label {
-                        text: qsTr("EPUB Edit")
-                        color: theme.foreground
-                        font.pixelSize: 17
-                        font.bold: true
-                    }
-
-                    Rectangle {
-                        Layout.preferredWidth: 1
-                        Layout.preferredHeight: 24
-                        Layout.leftMargin: 4
-                        Layout.rightMargin: 4
-                        color: theme.colors.selection || theme.foreground
-                    }
-
-                    Label {
-                        Layout.fillWidth: true
-                        Layout.minimumWidth: 80
-                        text: backend.hasBook ? backend.fileName : qsTr("No book open")
-                        color: backend.hasBook ? theme.foreground : (theme.colors.muted || theme.foreground)
-                        font.pixelSize: 13
-                        elide: Text.ElideMiddle
-                    }
-
-                    Rectangle {
-                        objectName: "dirtyBadge"
-                        visible: backend.dirty
-                        Layout.preferredHeight: 24
-                        Layout.preferredWidth: dirtyLabel.implicitWidth + 16
-                        radius: Math.min(4, theme.radius)
-                        color: theme.colors.selection || theme.background
-
-                        Label {
-                            id: dirtyLabel
-                            anchors.centerIn: parent
-                            text: qsTr("Unsaved changes")
-                            color: theme.colors.yellow || theme.accent
-                            font.pixelSize: 11
-                        }
-                    }
-
-                    AppButton {
-                        objectName: "undoButton"
-                        text: qsTr("Undo")
-                        small: true
-                        enabled: backend.canUndo && !backend.busy
-                        onClicked: win.doUndo()
-                    }
-
-                    AppButton {
-                        objectName: "redoButton"
-                        text: qsTr("Redo")
-                        small: true
-                        enabled: backend.canRedo && !backend.busy
-                        onClicked: win.doRedo()
-                    }
-
-                    AppButton {
-                        objectName: "helpButton"
-                        text: "?"
-                        small: true
-                        Accessible.name: qsTr("Keyboard shortcuts")
-                        onClicked: help.opened ? help.close() : help.open()
-                    }
-
-                    AppButton {
-                        objectName: "openButton"
-                        text: qsTr("Open")
-                        enabled: !backend.busy
-                        onClicked: win.requestOpen()
-                    }
-
-                    AppButton {
-                        objectName: "saveButton"
-                        text: qsTr("Save copy")
-                        primary: true
-                        enabled: backend.hasBook && backend.dirty && !backend.busy
-                        onClicked: win.requestSave()
-                    }
-                }
-            }
-
             // Body -------------------------------------------------------------------
             Item {
                 Layout.fillWidth: true
@@ -232,14 +126,14 @@ ApplicationWindow {
                         ColumnLayout {
                             anchors.centerIn: parent
                             width: Math.min(parent.width - 64, 520)
-                            spacing: 14
+                            spacing: 10
 
                             Image {
                                 source: "qrc:/epubedit.svg"
                                 Layout.alignment: Qt.AlignHCenter
-                                Layout.preferredWidth: 96
-                                Layout.preferredHeight: 96
-                                sourceSize: Qt.size(192, 192)
+                                Layout.preferredWidth: 72
+                                Layout.preferredHeight: 72
+                                sourceSize: Qt.size(144, 144)
                                 smooth: true
                                 fillMode: Image.PreserveAspectFit
                             }
@@ -249,8 +143,8 @@ ApplicationWindow {
                                 horizontalAlignment: Text.AlignHCenter
                                 text: qsTr("Edit the metadata inside an EPUB")
                                 color: theme.foreground
-                                font.pixelSize: 26
-                                font.bold: true
+                                font.pixelSize: 22
+                                font.weight: Font.DemiBold
                                 wrapMode: Text.Wrap
                             }
 
@@ -258,8 +152,9 @@ ApplicationWindow {
                                 Layout.fillWidth: true
                                 horizontalAlignment: Text.AlignHCenter
                                 text: qsTr("Change the title, authors, series, description, cover, and more. EPUB Edit writes a new copy and leaves your original book untouched.")
-                                color: theme.colors.light_foreground || theme.foreground
-                                font.pixelSize: 14
+                                color: theme.foreground
+                                opacity: 0.7
+                                font.pixelSize: 13
                                 lineHeight: 1.25
                                 wrapMode: Text.Wrap
                             }
@@ -277,8 +172,8 @@ ApplicationWindow {
                                 Layout.fillWidth: true
                                 horizontalAlignment: Text.AlignHCenter
                                 text: qsTr("You can also drop an .epub file on this window.")
-                                color: theme.colors.muted || theme.foreground
-                                font.pixelSize: 12
+                                color: win.faintText
+                                font.pixelSize: 11
                                 wrapMode: Text.Wrap
                             }
                         }
@@ -289,27 +184,34 @@ ApplicationWindow {
                         objectName: "editor"
                         RowLayout {
                             anchors.fill: parent
-                            anchors.margins: 24
-                            spacing: 24
+                            anchors.leftMargin: Math.max(28, (parent.width - 1100) / 2)
+                            anchors.rightMargin: Math.max(28, (parent.width - 1100) / 2)
+                            anchors.topMargin: 18
+                            anchors.bottomMargin: 8
+                            spacing: 28
 
                             ScrollView {
                                 id: scroll
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
+                                Layout.minimumWidth: 220
+                                Layout.preferredWidth: 640
                                 clip: true
                                 contentWidth: availableWidth - 12
                                 ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
 
                                 ColumnLayout {
                                     width: scroll.availableWidth - 12
-                                    spacing: 16
+                                    spacing: 10
 
                                     Label {
                                         Layout.fillWidth: true
                                         text: qsTr("Book")
+                                        horizontalAlignment: win.labelAlign
                                         color: theme.foreground
-                                        font.pixelSize: 20
-                                        font.bold: true
+                                        opacity: 0.6
+                                        font.pixelSize: 12
+                                        font.weight: Font.DemiBold
                                     }
 
                                     LabeledField {
@@ -340,9 +242,11 @@ ApplicationWindow {
                                         Label {
                                             Layout.fillWidth: true
                                             text: qsTr("Authors")
-                                            color: theme.colors.light_foreground || theme.foreground
-                                            font.pixelSize: 14
-                                            font.bold: true
+                                            horizontalAlignment: win.labelAlign
+                                            color: theme.foreground
+                                            opacity: 0.6
+                                            font.pixelSize: 12
+                                            font.weight: Font.DemiBold
                                         }
 
                                         AppButton {
@@ -363,20 +267,23 @@ ApplicationWindow {
                                             Layout.fillWidth: true
                                             Layout.minimumWidth: 140
                                             text: qsTr("Name")
-                                            color: theme.colors.muted || theme.foreground
+                                            horizontalAlignment: win.labelAlign
+                                            color: win.faintText
                                             font.pixelSize: 11
                                         }
                                         Label {
                                             Layout.fillWidth: true
                                             Layout.minimumWidth: 110
                                             text: qsTr("File as")
-                                            color: theme.colors.muted || theme.foreground
+                                            horizontalAlignment: win.labelAlign
+                                            color: win.faintText
                                             font.pixelSize: 11
                                         }
                                         Label {
                                             Layout.preferredWidth: 78
                                             text: qsTr("Role")
-                                            color: theme.colors.muted || theme.foreground
+                                            horizontalAlignment: win.labelAlign
+                                            color: win.faintText
                                             font.pixelSize: 11
                                         }
                                         Item { Layout.preferredWidth: 86; Layout.preferredHeight: 1 }
@@ -435,14 +342,16 @@ ApplicationWindow {
                                         Layout.fillWidth: true
                                         visible: backend.creators.length === 0
                                         text: qsTr("No authors listed.")
-                                        color: theme.colors.muted || theme.foreground
+                                        horizontalAlignment: win.labelAlign
+                                        color: win.faintText
                                         font.pixelSize: 12
                                     }
 
                                     Label {
                                         Layout.fillWidth: true
                                         text: qsTr("Role uses MARC codes: aut for author, edt for editor, trl for translator.")
-                                        color: theme.colors.muted || theme.foreground
+                                        horizontalAlignment: win.labelAlign
+                                        color: win.faintText
                                         font.pixelSize: 11
                                         wrapMode: Text.Wrap
                                     }
@@ -451,15 +360,17 @@ ApplicationWindow {
                                         Layout.fillWidth: true
                                         Layout.preferredHeight: 1
                                         Layout.topMargin: 4
-                                        color: theme.colors.selection || theme.foreground
+                                        color: win.lineColor
                                     }
 
                                     Label {
                                         Layout.fillWidth: true
                                         text: qsTr("Publication")
+                                        horizontalAlignment: win.labelAlign
                                         color: theme.foreground
-                                        font.pixelSize: 16
-                                        font.bold: true
+                                        opacity: 0.6
+                                        font.pixelSize: 12
+                                        font.weight: Font.DemiBold
                                     }
 
                                     RowLayout {
@@ -523,15 +434,17 @@ ApplicationWindow {
                                         Layout.fillWidth: true
                                         Layout.preferredHeight: 1
                                         Layout.topMargin: 4
-                                        color: theme.colors.selection || theme.foreground
+                                        color: win.lineColor
                                     }
 
                                     Label {
                                         Layout.fillWidth: true
                                         text: qsTr("Description")
+                                        horizontalAlignment: win.labelAlign
                                         color: theme.foreground
-                                        font.pixelSize: 16
-                                        font.bold: true
+                                        opacity: 0.6
+                                        font.pixelSize: 12
+                                        font.weight: Font.DemiBold
                                     }
 
                                     LabeledTextArea {
@@ -547,15 +460,17 @@ ApplicationWindow {
                                         Layout.fillWidth: true
                                         Layout.preferredHeight: 1
                                         Layout.topMargin: 4
-                                        color: theme.colors.selection || theme.foreground
+                                        color: win.lineColor
                                     }
 
                                     Label {
                                         Layout.fillWidth: true
                                         text: qsTr("Details")
+                                        horizontalAlignment: win.labelAlign
                                         color: theme.foreground
-                                        font.pixelSize: 16
-                                        font.bold: true
+                                        opacity: 0.6
+                                        font.pixelSize: 12
+                                        font.weight: Font.DemiBold
                                     }
 
                                     LabeledField {
@@ -613,83 +528,79 @@ ApplicationWindow {
                             }
 
                             // Cover pane
-                            Rectangle {
-                                Layout.preferredWidth: 300
+                            ColumnLayout {
+                                Layout.preferredWidth: 280
+                                Layout.minimumWidth: 280
+                                Layout.maximumWidth: 280
                                 Layout.fillHeight: true
-                                color: theme.colors.dark_background || theme.background
-                                radius: theme.radius
-                                border.width: 1
-                                border.color: theme.colors.selection || theme.foreground
+                                spacing: 10
 
-                                ColumnLayout {
-                                    anchors.fill: parent
-                                    anchors.margins: 16
-                                    spacing: 12
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: qsTr("Cover")
+                                    horizontalAlignment: win.labelAlign
+                                    color: theme.foreground
+                                    opacity: 0.6
+                                    font.pixelSize: 12
+                                    font.weight: Font.DemiBold
+                                }
 
-                                    Label {
-                                        Layout.fillWidth: true
-                                        text: qsTr("Cover")
-                                        color: theme.foreground
-                                        font.pixelSize: 14
-                                        font.bold: true
-                                    }
+                                Rectangle {
+                                    Layout.fillWidth: true
+                                    Layout.fillHeight: true
+                                    Layout.minimumHeight: 180
+                                    color: theme.colors.darker_background || theme.background
+                                    radius: Math.min(6, theme.radius)
+                                    border.width: 1
+                                    border.color: win.lineColor
+                                    clip: true
 
-                                    Rectangle {
-                                        Layout.fillWidth: true
-                                        Layout.fillHeight: true
-                                        Layout.minimumHeight: 180
-                                        color: theme.colors.darker_background || theme.background
-                                        radius: Math.min(4, theme.radius)
-                                        border.width: 1
-                                        border.color: theme.colors.selection || theme.foreground
-                                        clip: true
-
-                                        Image {
-                                            id: coverImage
-                                            objectName: "coverImage"
-                                            anchors.fill: parent
-                                            anchors.margins: 6
-                                            source: backend.coverUrl
-                                            fillMode: Image.PreserveAspectFit
-                                            asynchronous: true
-                                            cache: false
-                                            smooth: true
-                                            visible: backend.hasCover && status === Image.Ready
-                                        }
-
-                                        Label {
-                                            anchors.centerIn: parent
-                                            visible: !backend.hasCover
-                                            text: qsTr("No cover")
-                                            color: theme.colors.muted || theme.foreground
-                                            font.pixelSize: 13
-                                        }
-                                    }
-
-                                    AppButton {
-                                        objectName: "coverButton"
-                                        Layout.fillWidth: true
-                                        text: backend.hasCover ? qsTr("Change image…") : qsTr("Choose image…")
-                                        enabled: !backend.busy
-                                        onClicked: backend.chooseCover()
-                                    }
-
-                                    AppButton {
-                                        objectName: "removeCoverButton"
-                                        Layout.fillWidth: true
-                                        text: qsTr("Remove cover")
-                                        enabled: backend.hasCover && !backend.busy
-                                        onClicked: backend.removeCover()
+                                    Image {
+                                        id: coverImage
+                                        objectName: "coverImage"
+                                        anchors.fill: parent
+                                        anchors.margins: 8
+                                        source: backend.coverUrl
+                                        fillMode: Image.PreserveAspectFit
+                                        asynchronous: true
+                                        cache: false
+                                        smooth: true
+                                        visible: backend.hasCover && status === Image.Ready
                                     }
 
                                     Label {
-                                        Layout.fillWidth: true
-                                        text: qsTr("Changes stay in memory until you save a copy. The opened EPUB is never overwritten.")
-                                        color: theme.colors.muted || theme.foreground
-                                        font.pixelSize: 11
-                                        lineHeight: 1.2
-                                        wrapMode: Text.Wrap
+                                        anchors.centerIn: parent
+                                        visible: !backend.hasCover
+                                        text: qsTr("No cover")
+                                        color: win.faintText
+                                        font.pixelSize: 13
                                     }
+                                }
+
+                                AppButton {
+                                    objectName: "coverButton"
+                                    Layout.fillWidth: true
+                                    text: backend.hasCover ? qsTr("Change image…") : qsTr("Choose image…")
+                                    enabled: !backend.busy
+                                    onClicked: backend.chooseCover()
+                                }
+
+                                AppButton {
+                                    objectName: "removeCoverButton"
+                                    Layout.fillWidth: true
+                                    text: qsTr("Remove cover")
+                                    enabled: backend.hasCover && !backend.busy
+                                    onClicked: backend.removeCover()
+                                }
+
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: qsTr("Changes stay in memory until you save a copy. The opened EPUB is never overwritten.")
+                                    horizontalAlignment: win.labelAlign
+                                    color: win.faintText
+                                    font.pixelSize: 11
+                                    lineHeight: 1.25
+                                    wrapMode: Text.Wrap
                                 }
                             }
                         }
@@ -747,41 +658,91 @@ ApplicationWindow {
             }
 
             // Footer -----------------------------------------------------------------
-            Rectangle {
+            Item {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 34
-                color: theme.colors.dark_background || theme.background
-
-                Rectangle {
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.top: parent.top
-                    height: 1
-                    color: theme.colors.selection || theme.foreground
-                }
+                Layout.preferredHeight: 44
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: 20
-                    anchors.rightMargin: 20
-                    spacing: 12
+                    anchors.leftMargin: Math.max(16, (win.width - 1100) / 2)
+                    anchors.rightMargin: Math.max(16, (win.width - 1100) / 2)
+                    spacing: 8
 
                     Label {
                         Layout.fillWidth: true
+                        Layout.minimumWidth: 80
                         text: backend.statusMessage.length > 0
                               ? backend.statusMessage
                               : backend.hasBook
                                 ? qsTr("EPUB %1 • The original file is never changed").arg(backend.packageVersion)
                                 : qsTr("Open an EPUB to edit its metadata")
-                        color: theme.colors.muted || theme.foreground
+                        horizontalAlignment: win.labelAlign
+                        color: win.faintText
                         font.pixelSize: 11
                         elide: Text.ElideMiddle
                     }
 
-                    Label {
-                        text: qsTr("F1: shortcuts")
-                        color: theme.colors.muted || theme.foreground
-                        font.pixelSize: 11
+                    RowLayout {
+                        objectName: "dirtyBadge"
+                        visible: backend.dirty
+                        spacing: 6
+
+                        Rectangle {
+                            Layout.preferredWidth: 6
+                            Layout.preferredHeight: 6
+                            radius: 3
+                            color: theme.accent
+                        }
+
+                        Label {
+                            text: qsTr("Unsaved changes")
+                            color: theme.accent
+                            font.pixelSize: 11
+                        }
+                    }
+
+                    AppButton {
+                        objectName: "undoButton"
+                        text: qsTr("Undo")
+                        small: true
+                        visible: backend.hasBook
+                        enabled: backend.canUndo && !backend.busy
+                        onClicked: win.doUndo()
+                    }
+
+                    AppButton {
+                        objectName: "redoButton"
+                        text: qsTr("Redo")
+                        small: true
+                        visible: backend.hasBook
+                        enabled: backend.canRedo && !backend.busy
+                        onClicked: win.doRedo()
+                    }
+
+                    AppButton {
+                        objectName: "helpButton"
+                        text: "?"
+                        small: true
+                        Accessible.name: qsTr("Keyboard shortcuts")
+                        onClicked: help.opened ? help.close() : help.open()
+                    }
+
+                    AppButton {
+                        objectName: "openButton"
+                        text: qsTr("Open")
+                        small: true
+                        enabled: !backend.busy
+                        onClicked: win.requestOpen()
+                    }
+
+                    AppButton {
+                        objectName: "saveButton"
+                        text: qsTr("Save copy")
+                        small: true
+                        primary: true
+                        visible: backend.hasBook
+                        enabled: backend.hasBook && backend.dirty && !backend.busy
+                        onClicked: win.requestSave()
                     }
                 }
             }
@@ -798,9 +759,11 @@ ApplicationWindow {
         padding: 24
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
+        Overlay.modal: Rectangle { color: "#99000000" }
+
         background: Rectangle {
             color: theme.background
-            border.color: theme.colors.selection || theme.foreground
+            border.color: win.panelBorder
             radius: theme.radius
         }
 
@@ -814,7 +777,7 @@ ApplicationWindow {
                 text: qsTr("Keyboard shortcuts")
                 color: theme.foreground
                 font.pixelSize: 18
-                font.bold: true
+                font.weight: Font.DemiBold
             }
 
             Repeater {
@@ -838,12 +801,13 @@ ApplicationWindow {
                         text: modelData.keys
                         color: theme.accent
                         font.pixelSize: 12
-                        font.bold: true
+                        font.weight: Font.DemiBold
                     }
 
                     Label {
                         Layout.fillWidth: true
                         text: modelData.action
+                        horizontalAlignment: win.labelAlign
                         color: theme.foreground
                         font.pixelSize: 13
                         wrapMode: Text.Wrap
@@ -854,13 +818,14 @@ ApplicationWindow {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 1
-                color: theme.colors.selection || theme.foreground
+                color: win.lineColor
             }
 
             Label {
                 Layout.fillWidth: true
                 text: qsTr("Save a copy always writes a new file. The EPUB you opened is never changed.")
-                color: theme.colors.muted || theme.foreground
+                horizontalAlignment: win.labelAlign
+                color: win.faintText
                 font.pixelSize: 12
                 wrapMode: Text.Wrap
             }
@@ -883,9 +848,11 @@ ApplicationWindow {
             close()
         }
 
+        Overlay.modal: Rectangle { color: "#99000000" }
+
         background: Rectangle {
             color: theme.background
-            border.color: theme.colors.selection || theme.foreground
+            border.color: win.panelBorder
             radius: theme.radius
         }
 
@@ -898,15 +865,17 @@ ApplicationWindow {
             Label {
                 Layout.fillWidth: true
                 text: qsTr("Discard unsaved changes?")
+                horizontalAlignment: win.labelAlign
                 color: theme.foreground
                 font.pixelSize: 17
-                font.bold: true
+                font.weight: Font.DemiBold
                 wrapMode: Text.Wrap
             }
 
             Label {
                 Layout.fillWidth: true
                 text: qsTr("Your edits have not been saved to a copy.")
+                horizontalAlignment: win.labelAlign
                 color: theme.foreground
                 font.pixelSize: 14
                 wrapMode: Text.Wrap
@@ -964,9 +933,11 @@ ApplicationWindow {
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
         padding: 24
 
+        Overlay.modal: Rectangle { color: "#99000000" }
+
         background: Rectangle {
             color: theme.background
-            border.color: theme.colors.red || theme.colors.selection || theme.foreground
+            border.color: theme.colors.red || win.panelBorder
             radius: theme.radius
         }
 
@@ -979,15 +950,17 @@ ApplicationWindow {
             Label {
                 Layout.fillWidth: true
                 text: qsTr("Something went wrong")
+                horizontalAlignment: win.labelAlign
                 color: theme.foreground
                 font.pixelSize: 17
-                font.bold: true
+                font.weight: Font.DemiBold
                 wrapMode: Text.Wrap
             }
 
             Label {
                 Layout.fillWidth: true
                 text: backend.errorMessage
+                horizontalAlignment: win.labelAlign
                 color: theme.foreground
                 font.pixelSize: 14
                 wrapMode: Text.Wrap

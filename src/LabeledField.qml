@@ -17,12 +17,13 @@ ColumnLayout {
 
     signal committed(string value)
 
-    spacing: label.length > 0 ? 6 : 0
+    spacing: label.length > 0 ? 4 : 0
 
     Label {
         visible: root.label.length > 0
         text: root.label
-        color: theme.colors.light_foreground || theme.foreground
+        color: theme.foreground
+        opacity: 0.65
         font.pixelSize: 12
     }
 
@@ -30,7 +31,7 @@ ColumnLayout {
         id: field
         objectName: root.objectName.length > 0 ? root.objectName + "Input" : ""
         Layout.fillWidth: true
-        Layout.preferredHeight: 40
+        Layout.preferredHeight: 36
         Layout.minimumWidth: 36
         color: theme.foreground
         selectionColor: theme.accent
@@ -38,29 +39,27 @@ ColumnLayout {
         selectByMouse: true
         hoverEnabled: true
         verticalAlignment: TextInput.AlignVCenter
-        font.pixelSize: 14
-        leftPadding: 12
-        rightPadding: 12
+        font.pixelSize: 13
+        leftPadding: 10
+        rightPadding: 10
         topPadding: 0
         bottomPadding: 0
         Material.roundedScale: theme.radius
 
         background: Rectangle {
-            color: theme.colors.darker_background || theme.background
+            color: theme.colors.dark_background || theme.background
             radius: Math.min(4, theme.radius)
-            border.width: 1
-            border.color: field.activeFocus ? theme.accent
-                        : field.hovered ? (theme.colors.muted || theme.foreground)
-                        : (theme.colors.selection || theme.foreground)
+            border.width: field.activeFocus ? 1 : 0
+            border.color: theme.accent
 
             Label {
                 anchors.fill: parent
-                anchors.leftMargin: 12
-                anchors.rightMargin: 12
+                anchors.leftMargin: 10
+                anchors.rightMargin: 10
                 visible: field.text.length === 0
                 text: root.placeholderText
-                color: theme.colors.muted || theme.foreground
-                font.pixelSize: 14
+                color: Qt.rgba(theme.foreground.r, theme.foreground.g, theme.foreground.b, 0.38)
+                font.pixelSize: 13
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight
             }

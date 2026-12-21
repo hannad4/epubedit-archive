@@ -16,12 +16,13 @@ ColumnLayout {
 
     signal committed(string value)
 
-    spacing: label.length > 0 ? 6 : 0
+    spacing: label.length > 0 ? 4 : 0
 
     Label {
         visible: root.label.length > 0
         text: root.label
-        color: theme.colors.light_foreground || theme.foreground
+        color: theme.foreground
+        opacity: 0.65
         font.pixelSize: 12
     }
 
@@ -29,33 +30,31 @@ ColumnLayout {
         id: area
         objectName: root.objectName.length > 0 ? root.objectName + "Input" : ""
         Layout.fillWidth: true
-        Layout.preferredHeight: 128
-        Layout.minimumHeight: 96
+        Layout.preferredHeight: 108
+        Layout.minimumHeight: 80
         color: theme.foreground
         selectionColor: theme.accent
         selectedTextColor: theme.accentForeground
         selectByMouse: true
         hoverEnabled: true
         wrapMode: TextEdit.Wrap
-        font.pixelSize: 14
-        padding: 12
+        font.pixelSize: 13
+        padding: 10
         Material.roundedScale: theme.radius
 
         background: Rectangle {
-            color: theme.colors.darker_background || theme.background
+            color: theme.colors.dark_background || theme.background
             radius: Math.min(4, theme.radius)
-            border.width: 1
-            border.color: area.activeFocus ? theme.accent
-                        : area.hovered ? (theme.colors.muted || theme.foreground)
-                        : (theme.colors.selection || theme.foreground)
+            border.width: area.activeFocus ? 1 : 0
+            border.color: theme.accent
 
             Label {
                 anchors.fill: parent
-                anchors.margins: 12
+                anchors.margins: 10
                 visible: area.text.length === 0
                 text: root.placeholderText
-                color: theme.colors.muted || theme.foreground
-                font.pixelSize: 14
+                color: Qt.rgba(theme.foreground.r, theme.foreground.g, theme.foreground.b, 0.38)
+                font.pixelSize: 13
                 verticalAlignment: Text.AlignTop
                 wrapMode: Text.Wrap
             }

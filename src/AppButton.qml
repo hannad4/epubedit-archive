@@ -2,51 +2,43 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.Material
 
-// A small themed button. Primary buttons use the accent and pick a readable
-// caption; all buttons keep the desktop's corner style.
+// A flat Omarchy-style button: secondary buttons sit on a faint tint, primary
+// ones on the accent, and focus shows the accent. Corners follow Hyprland.
 Button {
     id: root
 
     property bool primary: false
     property bool small: false
 
-    implicitHeight: small ? 30 : 38
-    leftPadding: small ? 10 : 16
-    rightPadding: small ? 10 : 16
+    implicitHeight: small ? 30 : 34
+    leftPadding: small ? 10 : 14
+    rightPadding: small ? 10 : 14
     topPadding: 0
     bottomPadding: 0
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
+    opacity: enabled ? 1 : 0.4
     Material.roundedScale: theme.radius
 
     background: Rectangle {
-        implicitHeight: root.small ? 30 : 38
-        implicitWidth: Math.max(34, caption.implicitWidth + root.leftPadding + root.rightPadding)
+        implicitHeight: root.small ? 30 : 34
+        implicitWidth: Math.max(32, caption.implicitWidth + root.leftPadding + root.rightPadding)
         radius: Math.min(4, theme.radius)
-        opacity: root.enabled ? 1 : 0.55
-        color: {
-            if (!root.enabled)
-                return theme.colors.selection || theme.background
-            if (root.primary)
-                return root.down ? Qt.darker(theme.accent, 1.18)
-                     : root.hovered ? Qt.lighter(theme.accent, 1.08) : theme.accent
-            return root.down ? theme.colors.selection || theme.background
-                 : root.hovered ? (theme.colors.lighter_background || theme.background) : "transparent"
-        }
-        border.width: root.primary ? 0 : 1
-        border.color: root.activeFocus ? theme.accent
-                    : root.hovered ? (theme.colors.muted || theme.foreground)
-                    : (theme.colors.selection || theme.foreground)
+        color: root.primary
+            ? (root.down ? Qt.darker(theme.accent, 1.2)
+               : root.hovered ? Qt.lighter(theme.accent, 1.08) : theme.accent)
+            : Qt.rgba(theme.foreground.r, theme.foreground.g, theme.foreground.b,
+                      root.down ? 0.14 : root.hovered ? 0.09 : 0.05)
+        border.width: root.activeFocus ? 1 : 0
+        border.color: root.primary ? theme.accentForeground : theme.accent
     }
 
     contentItem: Label {
         id: caption
         text: root.text
         font.pixelSize: root.small ? 12 : 13
-        font.bold: root.primary
-        color: root.primary ? theme.accentForeground
-             : root.enabled ? theme.foreground
-             : (theme.colors.muted || theme.foreground)
+        font.weight: Font.DemiBold
+        color: root.primary ? theme.accentForeground : theme.foreground
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
