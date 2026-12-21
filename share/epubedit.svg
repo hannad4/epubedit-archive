@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2b3050"/>
+      <stop offset="1" stop-color="#14151d"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#tile)"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="13.25" fill="none" stroke="#3b4261" stroke-width="1.5"/>
+  <path d="M13 20.5c6.2-2.6 12.7-2.1 19 1.5v25c-6.3-3.6-12.8-4.1-19-1.5z" fill="#7aa2f7"/>
+  <path d="M51 20.5c-6.2-2.6-12.7-2.1-19 1.5v25c6.3-3.6 12.8-4.1 19-1.5z" fill="#eceef5"/>
+  <path d="M32 22v25" stroke="#14151d" stroke-width="1.5" opacity=".7"/>
+  <path d="M17.5 26.5c3.5-1.1 6.9-.9 10.5.9M17.5 31.5c3.5-1.1 6.9-.9 10.5.9M17.5 36.5c3.5-1.1 6.9-.9 10.5.9" fill="none" stroke="#14151d" stroke-width="1.6" stroke-linecap="round" opacity=".68"/>
+  <path d="M46.5 26.5c-3.5-1.1-6.9-.9-10.5.9M46.5 31.5c-3.5-1.1-6.9-.9-10.5.9M46.5 36.5c-3.5-1.1-6.9-.9-10.5.9" fill="none" stroke="#14151d" stroke-width="1.6" stroke-linecap="round" opacity=".42"/>
+  <path d="M38.5 18h5.5v13.2l-2.75-2.1-2.75 2.1z" fill="#FFD60A"/>
+</svg>

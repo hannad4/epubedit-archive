@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=EPUB Edit
+Name[da]=EPUB Edit
+GenericName=EPUB Metadata Editor
+GenericName[da]=EPUB-metadataredigering
+Comment=Edit the metadata of an EPUB and save a new copy
+Comment[da]=Redigér metadata i en EPUB og gem en ny kopi
+Exec=epubedit %f
+Icon=epubedit
+Terminal=false
+Categories=Office;
+MimeType=application/epub+zip;
+Keywords=EPUB;ebook;book;metadata;title;author;cover;
+StartupWMClass=epubedit

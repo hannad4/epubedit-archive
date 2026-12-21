@@ -1,0 +1,11 @@
+<RCC>
+    <qresource prefix="/">
+        <file alias="Main.qml">Main.qml</file>
+        <file alias="AppButton.qml">AppButton.qml</file>
+        <file alias="LabeledField.qml">LabeledField.qml</file>
+        <file alias="LabeledTextArea.qml">LabeledTextArea.qml</file>
+        <file alias="epubedit.svg">../share/epubedit.svg</file>
+        <file alias="i18n/en.json">i18n/en.json</file>
+        <file alias="i18n/da.json">i18n/da.json</file>
+    </qresource>
+</RCC>
